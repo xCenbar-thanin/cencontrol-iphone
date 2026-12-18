@@ -1,0 +1,64 @@
+# Turned into CenControl.xcodeproj by XcodeGen (brew install xcodegen; xcodegen generate).
+name: CenControl
+options:
+  bundleIdPrefix: com.cencontrol
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  CenControl:
+    type: application
+    platform: iOS
+    sources: [App.swift, Shared.swift, Assets.xcassets]
+    scheme: {}
+    dependencies:
+      - target: Broadcast
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cencontrol.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: CenControl
+    info:
+      path: Generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: CenControl
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSLocalNetworkUsageDescription: CenControl connects to your CenControl server on this Wi-Fi.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: Generated/CenControl.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.cencontrol.app]
+  Broadcast:
+    type: app-extension
+    platform: iOS
+    sources: [SampleHandler.swift, Shared.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cencontrol.app.broadcast
+    info:
+      path: Generated/Broadcast-Info.plist
+      properties:
+        CFBundleDisplayName: CenControl
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+    entitlements:
+      path: Generated/Broadcast.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.cencontrol.app]
