@@ -1,0 +1,38 @@
+# Builds CenControl.ipa on a Mac that GitHub lends for free. Open the Actions tab, pick a run, download "CenControl-iPhone".
+# The .ipa is not signed: Sideloadly signs it with your own Apple ID when it installs it on your iPhone.
+name: Build iPhone app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: App icon
+        run: |
+          mkdir -p Assets.xcassets/AppIcon.appiconset
+          cp icon.png Assets.xcassets/AppIcon.appiconset/icon.png
+          echo '{"info":{"author":"xcode","version":1}}' > Assets.xcassets/Contents.json
+          echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > Assets.xcassets/AppIcon.appiconset/Contents.json
+      - run: xcodegen generate
+      - name: Build
+        run: |
+          xcodebuild -project CenControl.xcodeproj -scheme CenControl -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package
+        run: |
+          APP=build/Build/Products/Release-iphoneos/CenControl.app
+          test -d "$APP/PlugIns/Broadcast.appex"
+          # Keep the App Group in the files, so the signing tool knows the app and the broadcast share settings.
+          codesign -f -s - --entitlements Generated/Broadcast.entitlements "$APP/PlugIns/Broadcast.appex"
+          codesign -f -s - --entitlements Generated/CenControl.entitlements "$APP"
+          mkdir -p out/Payload && cp -R "$APP" out/Payload/ && (cd out && zip -qry CenControl.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CenControl-iPhone
+          path: out/CenControl.ipa
